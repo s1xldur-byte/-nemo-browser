@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101820">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NEMO Browser">
+<link rel="manifest" href="manifest.webmanifest">
+<title>NEMO Browser</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1118;--panel:#141e29;--line:#263545;--muted:#91a2b4;--text:#f3f6fa;--accent:#b9d8e8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172838 0%,var(--bg) 55%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;min-height:100vh}
+main{max-width:620px;margin:auto;padding:calc(env(safe-area-inset-top) + 34px) 22px calc(env(safe-area-inset-bottom) + 28px)}
+.brand{display:flex;align-items:center;gap:12px;margin:12px 0 42px}.mark{width:42px;height:42px;border:1px solid #456176;border-radius:15px;display:grid;place-items:center;color:var(--accent);font-weight:700;letter-spacing:-2px}.brand strong{font-size:17px;letter-spacing:2.5px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:4px}
+h1{font-size:34px;letter-spacing:-1.4px;margin:0 0 9px}.sub{color:var(--muted);font-size:14px;margin:0 0 28px}
+.search{display:flex;gap:8px;background:#f4f7fa;border-radius:18px;padding:7px;box-shadow:0 12px 40px #0005}
+.search input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:#14202b;font-size:16px;padding:0 12px}
+.search button{border:0;border-radius:13px;background:#142433;color:white;padding:0 18px;font-weight:650;font-size:14px}
+.section{display:flex;justify-content:space-between;align-items:center;margin:32px 2px 14px}.section b{font-size:13px;letter-spacing:1px}.section span{font-size:11px;color:var(--muted)}
+.links{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.link{background:linear-gradient(145deg,#172432,#111a24);border:1px solid var(--line);border-radius:17px;padding:17px 15px;text-decoration:none;color:var(--text);min-height:76px}.link strong{display:block;font-size:14px;margin-bottom:6px}.link small{color:var(--muted);font-size:11px}
+.note{margin-top:28px;padding:15px 16px;border:1px solid var(--line);border-radius:16px;color:var(--muted);font-size:12px;line-height:1.6;background:#101923}
+footer{text-align:center;color:#617487;font-size:10px;letter-spacing:1.8px;margin-top:35px}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><div class="mark">N</div><div><strong>NEMO</strong><small>BROWSER · CONCEPT 0.1</small></div></div>
+  <h1>Explore freely.</h1>
+  <p class="sub">무엇을 찾고 있나요?</p>
+  <form class="search" id="searchForm">
+    <input id="query" autocomplete="off" autocapitalize="none" placeholder="주소 또는 검색어 입력" aria-label="주소 또는 검색어">
+    <button type="submit">이동</button>
+  </form>
+  <div class="section"><b>QUICK ACCESS</b><span>빠른 접속</span></div>
+  <div class="links">
+    <a class="link" href="https://www.google.com" target="_blank" rel="noopener"><strong>Google</strong><small>검색 엔진</small></a>
+    <a class="link" href="https://www.wikipedia.org" target="_blank" rel="noopener"><strong>Wikipedia</strong><small>백과사전</small></a>
+    <a class="link" href="https://www.youtube.com" target="_blank" rel="noopener"><strong>YouTube</strong><small>동영상</small></a>
+    <a class="link" href="https://www.openstreetmap.org" target="_blank" rel="noopener"><strong>OpenStreetMap</strong><small>지도</small></a>
+  </div>
+  <div class="note">프로토타입 0.1 · 현재 버전은 NEMO의 시작 화면과 검색 진입점을 검증합니다. 웹페이지는 별도 브라우저에서 열립니다. 앱 내부 탭과 렌더링은 네이티브 iOS 개발 단계에서 구현합니다.</div>
+  <footer>NEMO PROJECT · BROWSER LAB</footer>
+</main>
+<script>
+const form=document.getElementById('searchForm');
+const input=document.getElementById('query');
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const value=input.value.trim();
+  if(!value)return;
+  let target;
+  try{
+    const url=new URL(value.includes('://')?value:'https://'+value);
+    if(url.hostname.includes('.') && !value.includes(' ')) target=url.href;
+  }catch(_){}
+  if(!target) target='https://www.google.com/search?q='+encodeURIComponent(value);
+  window.open(target,'_blank','noopener');
+});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
